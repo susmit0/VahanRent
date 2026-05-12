@@ -1,0 +1,264 @@
+{
+  "signals": [
+    {
+      "id": "sig-001",
+      "name": "Marine Drive North",
+      "location": {
+        "latitude": 18.9322,
+        "longitude": 72.8264,
+        "street_name": "Marine Drive North",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "intersection_id": "int-001",
+      "status": "red",
+      "emergency_override": false,
+      "last_updated": "2023-07-01T08:03:00",
+      "vehicle_count": 32,
+      "cycle_timing": {
+        "north_south": 45,
+        "east_west": 30
+      },
+      "pedestrian_signals": {
+        "north": "red",
+        "south": "red",
+        "east": "green",
+        "west": "green"
+      }
+    },
+    {
+      "id": "sig-002",
+      "name": "Marine Drive South",
+      "location": {
+        "latitude": 18.9320,
+        "longitude": 72.8262,
+        "street_name": "Marine Drive South",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "intersection_id": "int-001",
+      "status": "red",
+      "emergency_override": false,
+      "last_updated": "2023-07-01T08:03:00",
+      "vehicle_count": 28,
+      "cycle_timing": {
+        "north_south": 45,
+        "east_west": 30
+      },
+      "pedestrian_signals": {
+        "north": "red",
+        "south": "red",
+        "east": "green",
+        "west": "green"
+      }
+    },
+    {
+      "id": "sig-003",
+      "name": "Churchgate East",
+      "location": {
+        "latitude": 18.9324,
+        "longitude": 72.8266,
+        "street_name": "Churchgate East",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "intersection_id": "int-001",
+      "status": "green",
+      "emergency_override": false,
+      "last_updated": "2023-07-01T08:03:00",
+      "vehicle_count": 15,
+      "cycle_timing": {
+        "north_south": 45,
+        "east_west": 30
+      },
+      "pedestrian_signals": {
+        "north": "green",
+        "south": "green",
+        "east": "red",
+        "west": "red"
+      }
+    },
+    {
+      "id": "sig-004",
+      "name": "Churchgate West",
+      "location": {
+        "latitude": 18.9320,
+        "longitude": 72.8260,
+        "street_name": "Churchgate West",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "intersection_id": "int-001",
+      "status": "green",
+      "emergency_override": false,
+      "last_updated": "2023-07-01T08:03:00",
+      "vehicle_count": 12,
+      "cycle_timing": {
+        "north_south": 45,
+        "east_west": 30
+      },
+      "pedestrian_signals": {
+        "north": "green",
+        "south": "green",
+        "east": "red",
+        "west": "red"
+      }
+    },
+    {
+      "id": "sig-005",
+      "name": "Dadar TT North",
+      "location": {
+        "latitude": 19.0180,
+        "longitude": 72.8478,
+        "street_name": "Dr. Babasaheb Ambedkar Road North",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "intersection_id": "int-002",
+      "status": "green",
+      "emergency_override": false,
+      "last_updated": "2023-07-01T08:01:00",
+      "vehicle_count": 45,
+      "cycle_timing": {
+        "north_south": 50,
+        "east_west": 35
+      },
+      "pedestrian_signals": {
+        "north": "red",
+        "south": "red",
+        "east": "green",
+        "west": "green"
+      }
+    },
+    {
+      "id": "sig-006",
+      "name": "Dadar TT South",
+      "location": {
+        "latitude": 19.0176,
+        "longitude": 72.8476,
+        "street_name": "Dr. Babasaheb Ambedkar Road South",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "intersection_id": "int-002",
+      "status": "green",
+      "emergency_override": false,
+      "last_updated": "2023-07-01T08:01:00",
+      "vehicle_count": 38,
+      "cycle_timing": {
+        "north_south": 50,
+        "east_west": 35
+      },
+      "pedestrian_signals": {
+        "north": "red",
+        "south": "red",
+        "east": "green",
+        "west": "green"
+      }
+    },
+    {
+      "id": "sig-007",
+      "name": "Dadar TT East",
+      "location": {
+        "latitude": 19.0178,
+        "longitude": 72.8480,
+        "street_name": "Tilak Road East",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "intersection_id": "int-002",
+      "status": "red",
+      "emergency_override": false,
+      "last_updated": "2023-07-01T08:01:00",
+      "vehicle_count": 22,
+      "cycle_timing": {
+        "north_south": 50,
+        "east_west": 35
+      },
+      "pedestrian_signals": {
+        "north": "green",
+        "south": "green",
+        "east": "red",
+        "west": "red"
+      }
+    },
+    {
+      "id": "sig-008",
+      "name": "Dadar TT West",
+      "location": {
+        "latitude": 19.0178,
+        "longitude": 72.8476,
+        "street_name": "Tilak Road West",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "intersection_id": "int-002",
+      "status": "red",
+      "emergency_override": false,
+      "last_updated": "2023-07-01T08:01:00",
+      "vehicle_count": 19,
+      "cycle_timing": {
+        "north_south": 50,
+        "east_west": 35
+      },
+      "pedestrian_signals": {
+        "north": "green",
+        "south": "green",
+        "east": "red",
+        "west": "red"
+      }
+    },
+    {
+      "id": "sig-009",
+      "name": "Sea Link Entry North",
+      "location": {
+        "latitude": 19.0303,
+        "longitude": 72.8172,
+        "street_name": "Khan Abdul Gaffar Khan Road North",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "intersection_id": "int-003",
+      "status": "green",
+      "emergency_override": false,
+      "last_updated": "2023-07-01T08:02:00",
+      "vehicle_count": 52,
+      "cycle_timing": {
+        "north_south": 60,
+        "east_west": 25
+      },
+      "pedestrian_signals": {
+        "north": "red",
+        "south": "red",
+        "east": "red",
+        "west": "red"
+      }
+    },
+    {
+      "id": "sig-010",
+      "name": "Sea Link Entry South",
+      "location": {
+        "latitude": 19.0299,
+        "longitude": 72.8170,
+        "street_name": "Khan Abdul Gaffar Khan Road South",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "intersection_id": "int-003",
+      "status": "green",
+      "emergency_override": false,
+      "last_updated": "2023-07-01T08:02:00",
+      "vehicle_count": 40,
+      "cycle_timing": {
+        "north_south": 60,
+        "east_west": 25
+      },
+      "pedestrian_signals": {
+        "north": "red",
+        "south": "red",
+        "east": "red",
+        "west": "red"
+      }
+    }
+  ]
+} 

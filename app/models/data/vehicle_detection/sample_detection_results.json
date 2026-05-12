@@ -1,0 +1,275 @@
+{
+  "detection_sessions": [
+    {
+      "session_id": "det-001",
+      "camera_id": "cam-001",
+      "location": {
+        "latitude": 18.9322,
+        "longitude": 72.8264,
+        "street_name": "Marine Drive",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "traffic_signal_id": "sig-001",
+      "start_time": "2023-07-01T08:00:00",
+      "end_time": "2023-07-01T08:10:00",
+      "detection_results": [
+        {
+          "timestamp": "2023-07-01T08:00:15",
+          "vehicle_counts": {
+            "car": 24,
+            "motorcycle": 18,
+            "bus": 2,
+            "truck": 1,
+            "bicycle": 3,
+            "auto_rickshaw": 8
+          },
+          "avg_speed": 18.5,
+          "density": 0.65,
+          "frame_id": "f-00125"
+        },
+        {
+          "timestamp": "2023-07-01T08:01:15",
+          "vehicle_counts": {
+            "car": 26,
+            "motorcycle": 21,
+            "bus": 2,
+            "truck": 2,
+            "bicycle": 2,
+            "auto_rickshaw": 9
+          },
+          "avg_speed": 17.3,
+          "density": 0.68,
+          "frame_id": "f-00254"
+        },
+        {
+          "timestamp": "2023-07-01T08:02:15",
+          "vehicle_counts": {
+            "car": 28,
+            "motorcycle": 24,
+            "bus": 3,
+            "truck": 1,
+            "bicycle": 1,
+            "auto_rickshaw": 10
+          },
+          "avg_speed": 16.1,
+          "density": 0.72,
+          "frame_id": "f-00385"
+        }
+      ],
+      "detected_violations": [
+        {
+          "timestamp": "2023-07-01T08:01:23",
+          "violation_type": "red_light",
+          "vehicle_type": "motorcycle",
+          "confidence": 0.92,
+          "frame_id": "f-00267"
+        },
+        {
+          "timestamp": "2023-07-01T08:02:45",
+          "violation_type": "speeding",
+          "vehicle_type": "car",
+          "confidence": 0.88,
+          "frame_id": "f-00432"
+        }
+      ]
+    },
+    {
+      "session_id": "det-002",
+      "camera_id": "cam-005",
+      "location": {
+        "latitude": 19.0178,
+        "longitude": 72.8478,
+        "street_name": "Dr. Babasaheb Ambedkar Road",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "traffic_signal_id": "sig-005",
+      "start_time": "2023-07-01T08:00:00",
+      "end_time": "2023-07-01T08:10:00",
+      "detection_results": [
+        {
+          "timestamp": "2023-07-01T08:00:15",
+          "vehicle_counts": {
+            "car": 35,
+            "motorcycle": 28,
+            "bus": 4,
+            "truck": 3,
+            "bicycle": 1,
+            "auto_rickshaw": 12
+          },
+          "avg_speed": 12.8,
+          "density": 0.82,
+          "frame_id": "f-00125"
+        },
+        {
+          "timestamp": "2023-07-01T08:01:15",
+          "vehicle_counts": {
+            "car": 40,
+            "motorcycle": 32,
+            "bus": 5,
+            "truck": 4,
+            "bicycle": 0,
+            "auto_rickshaw": 15
+          },
+          "avg_speed": 10.5,
+          "density": 0.87,
+          "frame_id": "f-00256"
+        },
+        {
+          "timestamp": "2023-07-01T08:02:15",
+          "vehicle_counts": {
+            "car": 42,
+            "motorcycle": 35,
+            "bus": 6,
+            "truck": 3,
+            "bicycle": 1,
+            "auto_rickshaw": 16
+          },
+          "avg_speed": 9.2,
+          "density": 0.90,
+          "frame_id": "f-00387"
+        }
+      ],
+      "detected_violations": [
+        {
+          "timestamp": "2023-07-01T08:00:45",
+          "violation_type": "red_light",
+          "vehicle_type": "car",
+          "confidence": 0.95,
+          "frame_id": "f-00178"
+        },
+        {
+          "timestamp": "2023-07-01T08:01:12",
+          "violation_type": "wrong_lane",
+          "vehicle_type": "auto_rickshaw",
+          "confidence": 0.87,
+          "frame_id": "f-00250"
+        },
+        {
+          "timestamp": "2023-07-01T08:02:33",
+          "violation_type": "red_light",
+          "vehicle_type": "motorcycle",
+          "confidence": 0.91,
+          "frame_id": "f-00415"
+        }
+      ]
+    },
+    {
+      "session_id": "det-003",
+      "camera_id": "cam-009",
+      "location": {
+        "latitude": 19.0301,
+        "longitude": 72.8172,
+        "street_name": "Khan Abdul Gaffar Khan Road",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "traffic_signal_id": "sig-009",
+      "start_time": "2023-07-01T08:00:00",
+      "end_time": "2023-07-01T08:10:00",
+      "detection_results": [
+        {
+          "timestamp": "2023-07-01T08:00:15",
+          "vehicle_counts": {
+            "car": 30,
+            "motorcycle": 25,
+            "bus": 3,
+            "truck": 2,
+            "bicycle": 0,
+            "auto_rickshaw": 10
+          },
+          "avg_speed": 15.8,
+          "density": 0.74,
+          "frame_id": "f-00125"
+        },
+        {
+          "timestamp": "2023-07-01T08:01:15",
+          "vehicle_counts": {
+            "car": 32,
+            "motorcycle": 27,
+            "bus": 3,
+            "truck": 3,
+            "bicycle": 1,
+            "auto_rickshaw": 11
+          },
+          "avg_speed": 14.3,
+          "density": 0.78,
+          "frame_id": "f-00257"
+        },
+        {
+          "timestamp": "2023-07-01T08:02:15",
+          "vehicle_counts": {
+            "car": 34,
+            "motorcycle": 29,
+            "bus": 4,
+            "truck": 2,
+            "bicycle": 0,
+            "auto_rickshaw": 12
+          },
+          "avg_speed": 13.1,
+          "density": 0.82,
+          "frame_id": "f-00389"
+        }
+      ],
+      "detected_violations": [
+        {
+          "timestamp": "2023-07-01T08:00:58",
+          "violation_type": "wrong_lane",
+          "vehicle_type": "car",
+          "confidence": 0.89,
+          "frame_id": "f-00201"
+        },
+        {
+          "timestamp": "2023-07-01T08:02:05",
+          "violation_type": "speeding",
+          "vehicle_type": "motorcycle",
+          "confidence": 0.83,
+          "frame_id": "f-00375"
+        }
+      ]
+    }
+  ],
+  "license_plate_recognitions": [
+    {
+      "session_id": "det-001",
+      "timestamp": "2023-07-01T08:01:45",
+      "license_plate": "MH01AB1234",
+      "vehicle_type": "car",
+      "confidence": 0.88,
+      "frame_id": "f-00308"
+    },
+    {
+      "session_id": "det-001",
+      "timestamp": "2023-07-01T08:02:12",
+      "license_plate": "MH01CD5678",
+      "vehicle_type": "car",
+      "confidence": 0.91,
+      "frame_id": "f-00352"
+    },
+    {
+      "session_id": "det-002",
+      "timestamp": "2023-07-01T08:00:32",
+      "license_plate": "MH02EF9012",
+      "vehicle_type": "car",
+      "confidence": 0.93,
+      "frame_id": "f-00158"
+    },
+    {
+      "session_id": "det-002",
+      "timestamp": "2023-07-01T08:01:28",
+      "license_plate": "MH01GH3456",
+      "vehicle_type": "car",
+      "confidence": 0.87,
+      "frame_id": "f-00275"
+    },
+    {
+      "session_id": "det-003",
+      "timestamp": "2023-07-01T08:02:35",
+      "license_plate": "MH01IJ7890",
+      "vehicle_type": "car",
+      "confidence": 0.90,
+      "frame_id": "f-00421"
+    }
+  ]
+} 

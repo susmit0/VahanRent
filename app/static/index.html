@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Traffic Control System — Mumbai</title>
+    <meta name="description"
+        content="Real-time Smart Traffic Management Dashboard for Mumbai with emergency vehicle tracking, adaptive signal control, and environmental monitoring.">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        /* ================================================================
+           CSS Custom Properties — Design Tokens
+        ================================================================ */
+        :root {
+            --bg-deep: #080c14;
+            --bg-dark: #0d1220;
+            --bg-card: rgba(255, 255, 255, 0.04);
+            --bg-card-hov: rgba(255, 255, 255, 0.08);
+            --border: rgba(255, 255, 255, 0.08);
+            --border-hov: rgba(99, 179, 237, 0.4);
+
+            --accent-blue: #4299e1;
+            --accent-cyan: #00d4ff;
+            --accent-green: #38c96a;
+            --accent-yellow: #f6ad55;
+            --accent-red: #fc5c65;
+            --accent-purple: #b794f4;
+
+            --text-primary: #e8eaf0;
+            --text-secondary: #8fa3b1;
+            --text-muted: #4a5568;
+
+            --glow-blue: 0 0 20px rgba(66, 153, 225, 0.35);
+            --glow-green: 0 0 20px rgba(56, 201, 106, 0.35);
+            --glow-red: 0 0 20px rgba(252, 92, 101, 0.45);
+            --glow-yellow: 0 0 20px rgba(246, 173, 85, 0.35);
+
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ================================================================
+           Reset & Base
+        ================================================================ */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            overflow: hidden;
+        }
+
+        /* ================================================================
+           Scrollbars
+        ================================================================ */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* ================================================================
+           App Layout
+        ================================================================ */
+        .app-wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* ================================================================
+           Header
+        ================================================================ */
+        .header {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            height: 60px;
+            background: rgba(13, 18, 32, 0.95);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            z-index: 100;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: var(--glow-blue);
+            animation: pulse-icon 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse-icon {
+
+            0%,
+            100% {
+                box-shadow: var(--glow-blue);
+            }
+
+            50% {
+                box-shadow: 0 0 30px rgba(66, 153, 225, 0.6);
+            }
+        }
+
+        .brand-text h1 {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            color: var(--text-primary);
+        }
+
+        .brand-text span {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .ws-indicator {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .ws-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-green);
+            box-shadow: 0 0 8px var(--accent-green);
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        .ws-dot.disconnected {
+            background: var(--accent-red);
+            box-shadow: 0 0 8px var(--accent-red);
+            animation: none;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        .live-clock {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ================================================================
+           Stats Row
+        ================================================================ */
+        .stats-bar {
+            flex-shrink: 0;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            padding: 12px 20px;
+            background: var(--bg-dark);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+            cursor: default;
+        }
+
+        .stat-card:hover {
+            background: var(--bg-card-hov);
+            border-color: var(--border-hov);
+            transform: translateY(-2px);
+        }
+
+        .stat-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.blue {
+            background: rgba(66, 153, 225, 0.15);
+            color: var(--accent-blue);
+        }
+
+        .stat-icon.green {
+            background: rgba(56, 201, 106, 0.15);
+            color: var(--accent-green);
+        }
+
+        .stat-icon.yellow {
+            background: rgba(246, 173, 85, 0.15);
+            color: var(--accent-yellow);
+        }
+
+        .stat-icon.red {
+            background: rgba(252, 92, 101, 0.15);
+            color: var(--accent-red);
+        }
+
+        .stat-icon.purple {
+            background: rgba(183, 148, 244, 0.15);
+            color: var(--accent-purple);
+        }
+
+        .stat-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        /* ================================================================
+           Main body layout
+        ================================================================ */
+        .main-body {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ================================================================
+           Map
+        ================================================================ */
+        #map {
+            flex: 1;
+            z-index: 1;
+        }
+
+        /* ================================================================
+           Side Panel
+        ================================================================ */
+        .side-panel {
+            width: 340px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-dark);
+            border-left: 1px solid var(--border);
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        /* Tab bar */
+        .tab-bar {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 4px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: var(--transition);
+            border-bottom: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            font-family: inherit;
+        }
+
+        .tab-btn i {
+            font-size: 14px;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-secondary);
+        }
+
+        .tab-btn.active {
+            color: var(--accent-cyan);
+            border-bottom-color: var(--accent-cyan);
+        }
+
+        /* Tab content */
+        .tab-content {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        /* Scrollable inner */
+        .scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* ================================================================
+           Section headers inside panels
+        ================================================================ */
+        .section-hdr {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+        }
+
+        .section-count {
+            font-size: 11px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2px 10px;
+            color: var(--text-secondary);
+        }
+
+        /* ================================================================
+           Register Form
+        ================================================================ */
+        .register-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .input-group select,
+        .input-group input {
+            width: 100%;
+            padding: 10px 12px 10px 34px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-family: inherit;
+            transition: var(--transition);
+            -webkit-appearance: none;
+        }
+
+        .input-group select option {
+            background: #1a2035;
+        }
+
+        .input-group input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            background: rgba(66, 153, 225, 0.07);
+        }
+
+        .btn-register {
+            padding: 11px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+            border: none;
+            border-radius: var(--radius-sm);
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: inherit;
+            transition: var(--transition);
+            box-shadow: var(--glow-blue);
+        }
+
+        .btn-register:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            box-shadow: 0 0 28px rgba(66, 153, 225, 0.5);
+        }
+
+        /* ================================================================
+           List items
+        ================================================================ */
+        .list-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            animation: slide-in 0.3s ease forwards;
+        }
+
+        @keyframes slide-in {
+            from {
+                opacity: 0;
+                transform: translateX(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .list-item:hover {
+            background: var(--bg-card-hov);
+            border-color: var(--border-hov);
+            transform: translateX(-3px);
+        }
+
+        .list-item.selected {
+            border-color: var(--accent-blue);
+        }
+
+        .item-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .item-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .item-sub {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        /* ================================================================
+           Status Badges / Pills
+        ================================================================ */
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .pill-green {
+            background: rgba(56, 201, 106, 0.15);
+            color: var(--accent-green);
+            border: 1px solid rgba(56, 201, 106, 0.3);
+        }
+
+        .pill-red {
+            background: rgba(252, 92, 101, 0.15);
+            color: var(--accent-red);
+            border: 1px solid rgba(252, 92, 101, 0.3);
+        }
+
+        .pill-yellow {
+            background: rgba(246, 173, 85, 0.15);
+            color: var(--accent-yellow);
+            border: 1px solid rgba(246, 173, 85, 0.3);
+        }
+
+        .pill-blue {
+            background: rgba(66, 153, 225, 0.15);
+            color: var(--accent-blue);
+            border: 1px solid rgba(66, 153, 225, 0.3);
+        }
+
+        .pill-pulse {
+            animation: badge-pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes badge-pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        .pill-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        /* ================================================================
+           AQI Widget
+        ================================================================ */
+        .aqi-widget {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+        }
+
+        .aqi-bar-wrap {
+            margin: 10px 0 6px;
+        }
+
+        .aqi-bar {
+            height: 6px;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #38c96a, #f6ad55, #fc5c65);
+            position: relative;
+        }
+
+        .aqi-thumb {
+            position: absolute;
+            top: -4px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #4299e1;
+            transform: translateX(-50%);
+            transition: left 0.8s ease;
+        }
+
+        .aqi-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .aqi-value-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .aqi-number {
+            font-size: 36px;
+            font-weight: 800;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .aqi-category {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        /* ================================================================
+           Map Controls Overlay
+        ================================================================ */
+        .map-controls {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            z-index: 500;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .map-btn {
+            padding: 8px 14px;
+            background: rgba(13, 18, 32, 0.9);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            font-family: inherit;
+            backdrop-filter: blur(12px);
+            white-space: nowrap;
+        }
+
+        .map-btn:hover {
+            border-color: var(--accent-blue);
+            background: rgba(66, 153, 225, 0.12);
+        }
+
+        .map-btn.active {
+            background: rgba(66, 153, 225, 0.2);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .map-btn i {
+            width: 14px;
+            text-align: center;
+        }
+
+        /* ================================================================
+           Toast notification
+        ================================================================ */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast {
+            padding: 10px 20px;
+            background: rgba(13, 18, 32, 0.95);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 500;
+            backdrop-filter: blur(16px);
+            animation: toast-in 0.3s ease, toast-out 0.3s ease 2.7s forwards;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @keyframes toast-in {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes toast-out {
+            from {
+                opacity: 1;
+            }
+
+            to {
+                opacity: 0;
+            }
+        }
+
+        .toast.success {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        .toast.error {
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+        }
+
+        .toast.info {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        /* ================================================================
+           Leaflet overrides
+        ================================================================ */
+        .leaflet-popup-content-wrapper {
+            background: rgba(13, 18, 32, 0.96) !important;
+            border: 1px solid var(--border) !important;
+            border-radius: var(--radius-md) !important;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
+            color: var(--text-primary) !important;
+            backdrop-filter: blur(16px);
+        }
+
+        .leaflet-popup-tip {
+            background: rgba(13, 18, 32, 0.96) !important;
+        }
+
+        .leaflet-popup-close-button {
+            color: var(--text-secondary) !important;
+        }
+
+        .popup-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+            color: var(--accent-cyan);
+        }
+
+        .popup-grid {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 5px 14px;
+            font-size: 12px;
+        }
+
+        .popup-label {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .popup-val {
+            color: var(--text-primary);
+        }
+
+        /* ================================================================
+           Loading state
+        ================================================================ */
+        .empty-state {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 32px;
+            margin-bottom: 10px;
+            display: block;
+            opacity: 0.4;
+        }
+
+        .empty-state p {
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- =====================================================================
+     APP WRAPPER
+====================================================================== -->
+    <div class="app-wrapper">
+
+        <!-- HEADER -->
+        <header class="header">
+            <div class="header-brand">
+                <div class="brand-icon"><i class="fas fa-traffic-light"></i></div>
+                <div class="brand-text">
+                    <h1>Smart Traffic Control System</h1>
+                    <span>Mumbai Metropolitan Region — Live Dashboard</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="ws-indicator">
+                    <div class="ws-dot disconnected" id="wsDot"></div>
+                    <span id="wsStatus">Connecting…</span>
+                </div>
+                <div class="live-clock" id="liveClock">--:--:--</div>
+            </div>
+        </header>
+
+        <!-- STATS BAR -->
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fas fa-ambulance"></i></div>
+                <div class="stat-info">
+                    <div class="stat-value" id="stat-vehicles">—</div>
+                    <div class="stat-label">Emergency Vehicles</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fas fa-traffic-light"></i></div>
+                <div class="stat-info">
+                    <div class="stat-value" id="stat-signals">—</div>
+                    <div class="stat-label">Traffic Signals</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple"><i class="fas fa-road"></i></div>
+                <div class="stat-info">
+                    <div class="stat-value" id="stat-intersections">—</div>
+                    <div class="stat-label">Intersections</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon yellow"><i class="fas fa-wind"></i></div>
+                <div class="stat-info">
+                    <div class="stat-value" id="stat-aqi">—</div>
+                    <div class="stat-label">Avg AQI</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon red"><i class="fas fa-car-crash"></i></div>
+                <div class="stat-info">
+                    <div class="stat-value" id="stat-segments">—</div>
+                    <div class="stat-label">Road Segments</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN BODY -->
+        <div class="main-body">
+
+            <!-- MAP -->
+            <div id="map"></div>
+
+            <!-- Map overlay controls -->
+            <div class="map-controls">
+                <button class="map-btn" id="btnSignals" onclick="toggleLayer('signals')">
+                    <i class="fas fa-traffic-light"></i> Traffic Signals
+                </button>
+                <button class="map-btn" id="btnVehicles" onclick="toggleLayer('vehicles')">
+                    <i class="fas fa-ambulance"></i> Emergency Vehicles
+                </button>
+                <button class="map-btn" id="btnCongestion" onclick="toggleLayer('congestion')">
+                    <i class="fas fa-road"></i> Congestion Heatmap
+                </button>
+                <button class="map-btn" onclick="locateMe()">
+                    <i class="fas fa-location-crosshairs"></i> My Location
+                </button>
+            </div>
+
+            <!-- SIDE PANEL -->
+            <div class="side-panel">
+
+                <!-- Tab Bar -->
+                <div class="tab-bar">
+                    <button class="tab-btn active" onclick="switchTab('vehicles')" id="tab-vehicles">
+                        <i class="fas fa-ambulance"></i> Vehicles
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('signals')" id="tab-signals">
+                        <i class="fas fa-traffic-light"></i> Signals
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('environment')" id="tab-environment">
+                        <i class="fas fa-leaf"></i> Env
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('trafficflow')" id="tab-trafficflow">
+                        <i class="fas fa-globe"></i> Flow
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('register')" id="tab-register">
+                        <i class="fas fa-plus"></i> Register
+                    </button>
+                </div>
+
+                <!-- == VEHICLES TAB == -->
+                <div class="tab-content active" id="content-vehicles">
+                    <div class="scroll-area">
+                        <div class="section-hdr">
+                            <span class="section-title">Active Vehicles</span>
+                            <span class="section-count" id="vehicle-count">0</span>
+                        </div>
+                        <div id="vehicleList">
+                            <div class="empty-state">
+                                <i class="fas fa-ambulance"></i>
+                                <p>No vehicles loaded yet.<br>Click "Emergency Vehicles" on the map.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- == SIGNALS TAB == -->
+                <div class="tab-content" id="content-signals">
+                    <div class="scroll-area">
+                        <div class="section-hdr">
+                            <span class="section-title">Traffic Signals</span>
+                            <span class="section-count" id="signal-count">0</span>
+                        </div>
+                        <div id="signalList">
+                            <div class="empty-state">
+                                <i class="fas fa-traffic-light"></i>
+                                <p>Toggle "Traffic Signals" on the map to load.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- == ENVIRONMENT TAB == -->
+                <div class="tab-content" id="content-environment">
+                    <div class="scroll-area">
+                        <div class="section-hdr">
+                            <span class="section-title">Air Quality Index</span>
+                        </div>
+                        <div class="aqi-widget" id="aqiWidget">
+                            <div class="aqi-value-row">
+                                <div class="aqi-number" id="aqiNumber" style="color: var(--accent-green);">—</div>
+                                <div>
+                                    <div class="aqi-category" id="aqiCategory">Loading…</div>
+                                    <div class="item-sub" id="aqiLocation">—</div>
+                                </div>
+                            </div>
+                            <div class="aqi-bar-wrap">
+                                <div class="aqi-bar">
+                                    <div class="aqi-thumb" id="aqiThumb" style="left: 0%;"></div>
+                                </div>
+                                <div class="aqi-labels"><span>Good</span><span>Moderate</span><span>Unhealthy</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-hdr" style="margin-top:8px;">
+                            <span class="section-title">All Readings</span>
+                        </div>
+                        <div id="envList">
+                            <div class="empty-state">
+                                <i class="fas fa-wind"></i>
+                                <p>Loading environmental data…</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- == TRAFFIC FLOW TAB == -->
+                <div class="tab-content" id="content-trafficflow">
+                    <div class="scroll-area" style="padding:14px; gap:12px;">
+
+                        <!-- Auto-refresh countdown -->
+                        <div
+                            style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+                            <span class="section-title">Live Traffic Flow</span>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <div id="tfSourceBadge" class="pill pill-blue" style="font-size:9px;">simulated</div>
+                                <div id="tfRefreshRing" title="Next refresh"
+                                    style="position:relative;width:28px;height:28px;">
+                                    <svg viewBox="0 0 28 28" style="width:28px;height:28px;transform:rotate(-90deg)">
+                                        <circle cx="14" cy="14" r="11" fill="none" stroke="rgba(255,255,255,0.08)"
+                                            stroke-width="2.5" />
+                                        <circle id="tfRingCircle" cx="14" cy="14" r="11" fill="none"
+                                            stroke="var(--accent-cyan)" stroke-width="2.5" stroke-dasharray="69.1"
+                                            stroke-dashoffset="0" style="transition:stroke-dashoffset 1s linear;" />
+                                    </svg>
+                                    <span id="tfCountdown" style="position:absolute;inset:0;display:flex;align-items:center;
+                                                 justify-content:center;font-size:9px;font-weight:700;
+                                                 color:var(--accent-cyan);transform:rotate(0deg);">30</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- World map for traffic flow -->
+                        <div id="tfMap" style="height:200px;border-radius:var(--radius-md);
+                             border:1px solid var(--border);overflow:hidden;position:relative;z-index:1;"></div>
+
+                        <!-- Custom coordinate lookup -->
+                        <div style="background:var(--bg-card);border:1px solid var(--border);
+                                    border-radius:var(--radius-md);padding:12px;">
+                            <div class="section-title" style="margin-bottom:10px;">
+                                <i class="fas fa-search-location"
+                                    style="color:var(--accent-cyan);margin-right:6px;"></i>
+                                Custom Location Lookup
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                                <div class="input-group">
+                                    <i class="fas fa-arrows-up-down"></i>
+                                    <input type="number" id="tfLat" placeholder="Latitude" step="0.0001" min="-90"
+                                        max="90" style="padding-left:34px;">
+                                </div>
+                                <div class="input-group">
+                                    <i class="fas fa-arrows-left-right"></i>
+                                    <input type="number" id="tfLng" placeholder="Longitude" step="0.0001" min="-180"
+                                        max="180" style="padding-left:34px;">
+                                </div>
+                            </div>
+                            <button class="btn-register" id="tfFetchBtn" onclick="tfFetchCustom()">
+                                <i class="fas fa-satellite-dish"></i> Fetch Flow Data
+                            </button>
+                        </div>
+
+                        <!-- Result card -->
+                        <div id="tfResultCard" style="display:none; background:var(--bg-card);
+                             border:1px solid var(--border); border-radius:var(--radius-md); padding:14px;">
+                            <div
+                                style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                                <div class="section-title" id="tfResultLocation" style="color:var(--accent-cyan);">
+                                    —
+                                </div>
+                                <div id="tfLevelBadge" class="pill pill-green">Low</div>
+                            </div>
+
+                            <!-- Congestion gauge -->
+                            <div style="margin-bottom:14px;">
+                                <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                                    <span style="font-size:11px;color:var(--text-secondary);">Congestion</span>
+                                    <span id="tfCongestionPct" style="font-size:18px;font-weight:800;
+                                          color:var(--accent-green);font-variant-numeric:tabular-nums;">0%</span>
+                                </div>
+                                <div
+                                    style="height:8px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden;">
+                                    <div id="tfGaugeBar" style="height:100%;width:0%;border-radius:4px;
+                                         background:linear-gradient(90deg,var(--accent-green),var(--accent-yellow),var(--accent-red));
+                                         transition:width 0.8s ease;"></div>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;margin-top:4px;
+                                            font-size:9px;color:var(--text-muted);">
+                                    <span>Free Flow</span><span>Moderate</span><span>Gridlock</span>
+                                </div>
+                            </div>
+
+                            <!-- Speed comparison -->
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                                <div style="background:rgba(56,201,106,0.08);border:1px solid rgba(56,201,106,0.2);
+                                            border-radius:var(--radius-sm);padding:10px;text-align:center;">
+                                    <div id="tfCurrentSpeed" style="font-size:22px;font-weight:800;
+                                         color:var(--accent-green);line-height:1;">—</div>
+                                    <div style="font-size:10px;color:var(--text-muted);margin-top:4px;">
+                                        Current km/h
+                                    </div>
+                                </div>
+                                <div style="background:rgba(66,153,225,0.08);border:1px solid rgba(66,153,225,0.2);
+                                            border-radius:var(--radius-sm);padding:10px;text-align:center;">
+                                    <div id="tfFreeFlowSpeed" style="font-size:22px;font-weight:800;
+                                         color:var(--accent-blue);line-height:1;">—</div>
+                                    <div style="font-size:10px;color:var(--text-muted);margin-top:4px;">
+                                        Free Flow km/h
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="margin-top:10px;font-size:10px;color:var(--text-muted);text-align:right;">
+                                <i class="fas fa-clock"></i>
+                                Updated: <span id="tfTimestamp">—</span>
+                            </div>
+                        </div>
+
+                        <!-- World cities list -->
+                        <div class="section-title" style="margin-top:4px;">
+                            <i class="fas fa-earth-americas" style="color:var(--accent-purple);margin-right:6px;"></i>
+                            World Cities
+                        </div>
+                        <div id="tfCityList">
+                            <div class="empty-state">
+                                <i class="fas fa-globe fa-spin"></i>
+                                <p>Loading world traffic data…</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- == REGISTER TAB == -->
+                <div class="tab-content" id="content-register">
+                    <div class="scroll-area">
+                        <div class="section-hdr">
+                            <span class="section-title">Register Emergency Vehicle</span>
+                        </div>
+                        <form class="register-form" id="registerForm">
+                            <div class="input-group">
+                                <i class="fas fa-truck-medical"></i>
+                                <select id="vehicleType" required>
+                                    <option value="" disabled selected>Vehicle Type</option>
+                                    <option value="ambulance">Ambulance</option>
+                                    <option value="fire_truck">Fire Truck</option>
+                                    <option value="police_car">Police Car</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-hashtag"></i>
+                                <input type="text" id="vehicleNumber" placeholder="Vehicle Number (e.g. MH-12-AB-1234)"
+                                    required>
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="driverName" placeholder="Driver Name" required>
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-location-dot"></i>
+                                <input type="text" id="destination" placeholder="Destination (optional)">
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-star"></i>
+                                <select id="priorityLevel">
+                                    <option value="1">Priority 1 — Critical</option>
+                                    <option value="2">Priority 2 — High</option>
+                                    <option value="3" selected>Priority 3 — Medium</option>
+                                    <option value="4">Priority 4 — Low</option>
+                                    <option value="5">Priority 5 — Routine</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-register">
+                                <i class="fas fa-plus-circle"></i> Register Vehicle
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div><!-- /.side-panel -->
+        </div><!-- /.main-body -->
+    </div><!-- /.app-wrapper -->
+
+    <!-- Toast container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        /* ======================================================================
+           CONFIG
+        ====================================================================== */
+        const API = '';   // relative – same origin
+
+        /* ======================================================================
+           MAP INIT  — dark CartoDB tiles
+        ====================================================================== */
+        const map = L.map('map', { zoomControl: false }).setView([19.0760, 72.8777], 13);
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org">OpenStreetMap</a> &copy; <a href="https://carto.com">CARTO</a>',
+            subdomains: 'abcd',
+            maxZoom: 20
+        }).addTo(map);
+
+        L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+        /* ======================================================================
+           STATE
+        ====================================================================== */
+        const vehicleMarkers = {};
+        const signalMarkers = {};
+        const congestionLayers = [];
+        let userMarker = null;
+        let userCircle = null;
+        let layerStates = { signals: false, vehicles: false, congestion: false };
+        let selectedVehicleId = null;
+        let openWs = null;
+
+        /* ======================================================================
+           CUSTOM ICONS
+        ====================================================================== */
+        function makeSignalIcon(color) {
+            const hex = color === 'green' ? '#38c96a' : color === 'yellow' ? '#f6ad55' : '#fc5c65';
+            const shadow = `0 0 10px ${hex}`;
+            return L.divIcon({
+                className: '',
+                html: `<div style="width:14px;height:14px;border-radius:50%;background:${hex};
+                border:2px solid rgba(255,255,255,0.8);box-shadow:${shadow},0 2px 4px rgba(0,0,0,0.5);"></div>`,
+                iconSize: [14, 14], iconAnchor: [7, 7]
+            });
+        }
+
+        function makeVehicleIcon(type) {
+            const emoji = type === 'ambulance' ? '🚑' : type === 'fire_truck' ? '🚒' : '🚓';
+            return L.divIcon({
+                className: '',
+                html: `<div style="width:32px;height:32px;border-radius:50%;background:rgba(13,18,32,0.9);
+                border:2px solid #4299e1;display:flex;align-items:center;justify-content:center;
+                font-size:16px;box-shadow:0 0 14px rgba(66,153,225,0.6);
+                animation:vehicle-pulse 2s ease-in-out infinite;">${emoji}</div>
+               <style>@keyframes vehicle-pulse{0%,100%{box-shadow:0 0 14px rgba(66,153,225,0.6)}50%{box-shadow:0 0 26px rgba(66,153,225,0.9)}}</style>`,
+                iconSize: [32, 32], iconAnchor: [16, 16]
+            });
+        }
+
+        const userIcon = L.divIcon({
+            className: '',
+            html: `<div style="width:16px;height:16px;border-radius:50%;background:#4299e1;
+            border:3px solid white;box-shadow:0 0 12px rgba(66,153,225,0.7);"></div>`,
+            iconSize: [16, 16], iconAnchor: [8, 8]
+        });
+
+        /* ======================================================================
+           TOAST
+        ====================================================================== */
+        function showToast(msg, type = 'info') {
+            const el = document.createElement('div');
+            el.className = `toast ${type}`;
+            el.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i> ${msg}`;
+            document.getElementById('toastContainer').appendChild(el);
+            setTimeout(() => el.remove(), 3200);
+        }
+
+        /* ======================================================================
+           CLOCK
+        ====================================================================== */
+        function updateClock() {
+            document.getElementById('liveClock').textContent = new Date().toLocaleTimeString('en-IN');
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        /* ======================================================================
+           TABS
+        ====================================================================== */
+        function switchTab(name) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('active');
+            document.getElementById('content-' + name).classList.add('active');
+            // Traffic Flow tab activation
+            if (name === 'trafficflow') tfOnTabActivate();
+        }
+
+        /* ======================================================================
+           DASHBOARD STATS
+        ====================================================================== */
+        async function loadStats() {
+            try {
+                const r = await fetch(API + '/api/dashboard-stats');
+                if (!r.ok) return;
+                const d = await r.json();
+                setText('stat-vehicles', d.total_vehicles ?? '—');
+                setText('stat-signals', d.total_signals ?? '—');
+                setText('stat-intersections', d.total_intersections ?? '—');
+                setText('stat-aqi', d.avg_aqi != null ? Math.round(d.avg_aqi) : '—');
+                setText('stat-segments', d.total_road_segments ?? '—');
+                updateAQIWidget(d.avg_aqi ?? null, '— Various Locations —');
+            } catch (e) { /* backend not up yet */ }
+        }
+
+        function setText(id, val) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val;
+        }
+
+        function updateAQIWidget(aqi, location) {
+            if (aqi == null) return;
+            const num = document.getElementById('aqiNumber');
+            const cat = document.getElementById('aqiCategory');
+            const loc = document.getElementById('aqiLocation');
+            const thumb = document.getElementById('aqiThumb');
+            num.textContent = Math.round(aqi);
+            const pct = Math.min(100, (aqi / 300) * 100);
+            thumb.style.left = pct + '%';
+            if (aqi <= 50) { num.style.color = '#38c96a'; cat.textContent = 'Good'; }
+            else if (aqi <= 100) { num.style.color = '#f6ad55'; cat.textContent = 'Moderate'; }
+            else if (aqi <= 150) { num.style.color = '#f6ad55'; cat.textContent = 'Unhealthy for Sensitive Groups'; }
+            else { num.style.color = '#fc5c65'; cat.textContent = 'Unhealthy'; }
+            if (loc) loc.textContent = location;
+        }
+
+        loadStats();
+        setInterval(loadStats, 15000);
+
+        /* ======================================================================
+           LOAD ENVIRONMENTAL DATA
+        ====================================================================== */
+        async function loadEnvData() {
+            try {
+                const r = await fetch(API + '/environmental/air-quality');
+                if (!r.ok) return;
+                const data = await r.json();
+                const list = document.getElementById('envList');
+                if (!data.length) {
+                    list.innerHTML = '<div class="empty-state"><i class="fas fa-wind"></i><p>No readings available.</p></div>';
+                    return;
+                }
+                list.innerHTML = '';
+                data.forEach(reading => {
+                    const aqi = reading.aqi ?? 0;
+                    let pillClass = 'pill-green';
+                    if (aqi > 100) pillClass = 'pill-red';
+                    else if (aqi > 50) pillClass = 'pill-yellow';
+                    const el = document.createElement('div');
+                    el.className = 'list-item';
+                    el.innerHTML = `
+                <div class="item-top">
+                    <span class="item-name">${reading.source || 'Sensor'}</span>
+                    <span class="pill ${pillClass}">AQI ${Math.round(aqi)}</span>
+                </div>
+                <div class="item-sub">PM2.5: ${reading.pm25 ?? '—'} · PM10: ${reading.pm10 ?? '—'} · NO₂: ${reading.no2 ?? '—'}</div>
+                <div class="item-sub">Temp: ${reading.temperature ?? '—'}°C · Humidity: ${reading.humidity ?? '—'}%</div>`;
+                    list.appendChild(el);
+                });
+                if (data.length > 0) {
+                    const first = data[0];
+                    updateAQIWidget(first.aqi, first.source || 'Sensor');
+                }
+            } catch (e) { }
+        }
+        loadEnvData();
+
+        /* ======================================================================
+           LAYER TOGGLES
+        ====================================================================== */
+        function toggleLayer(layer) {
+            layerStates[layer] = !layerStates[layer];
+            const btn = document.getElementById('btn' + layer.charAt(0).toUpperCase() + layer.slice(1));
+            if (layerStates[layer]) {
+                btn && btn.classList.add('active');
+                if (layer === 'signals') loadSignals();
+                if (layer === 'vehicles') loadVehicles();
+                if (layer === 'congestion') loadCongestion();
+            } else {
+                btn && btn.classList.remove('active');
+                if (layer === 'signals') {
+                    Object.values(signalMarkers).forEach(m => map.removeLayer(m));
+                    Object.keys(signalMarkers).forEach(k => delete signalMarkers[k]);
+                }
+                if (layer === 'vehicles') {
+                    Object.values(vehicleMarkers).forEach(m => map.removeLayer(m));
+                    Object.keys(vehicleMarkers).forEach(k => delete vehicleMarkers[k]);
+                }
+                if (layer === 'congestion') {
+                    congestionLayers.forEach(l => map.removeLayer(l));
+                    congestionLayers.length = 0;
+                }
+            }
+        }
+
+        /* ======================================================================
+           LOAD SIGNALS
+        ====================================================================== */
+        async function loadSignals() {
+            try {
+                const r = await fetch(API + '/traffic-signals');
+                if (!r.ok) { showToast('Failed to load traffic signals', 'error'); return; }
+                const signals = await r.json();
+                const list = document.getElementById('signalList');
+                list.innerHTML = '';
+                document.getElementById('signal-count').textContent = signals.length;
+                signals.forEach(addSignal);
+                if (signals.length) showToast(`Loaded ${signals.length} traffic signals`, 'success');
+                else showToast('No signals found', 'info');
+            } catch (e) { showToast('Error fetching signals', 'error'); }
+        }
+
+        function addSignal(signal) {
+            const pos = [signal.location.latitude, signal.location.longitude];
+            const marker = L.marker(pos, { icon: makeSignalIcon(signal.status) })
+                .bindPopup(signalPopup(signal))
+                .addTo(map);
+            signalMarkers[signal.id] = marker;
+
+            // Sidebar item
+            const list = document.getElementById('signalList');
+            const li = document.createElement('div');
+            li.className = 'list-item';
+            li.dataset.id = signal.id;
+            const pillClass = signal.status === 'green' ? 'pill-green' : signal.status === 'yellow' ? 'pill-yellow' : 'pill-red';
+            li.innerHTML = `
+        <div class="item-top">
+            <span class="item-name">${signal.name}</span>
+            <span class="pill ${pillClass}"><span class="pill-dot"></span>${signal.status}</span>
+        </div>
+        <div class="item-sub">${signal.location.street_name} · ${signal.vehicle_count} vehicles</div>`;
+            li.onclick = () => {
+                map.setView(pos, 16);
+                marker.openPopup();
+                document.querySelectorAll('#signalList .list-item').forEach(i => i.classList.remove('selected'));
+                li.classList.add('selected');
+            };
+            list.appendChild(li);
+        }
+
+        function signalPopup(s) {
+            return `<div class="popup-title"><i class="fas fa-traffic-light"></i> ${s.name}</div>
+<div class="popup-grid">
+  <span class="popup-label">Status</span><span class="popup-val">${s.status.toUpperCase()}</span>
+  <span class="popup-label">Street</span><span class="popup-val">${s.location.street_name}</span>
+  <span class="popup-label">City</span><span class="popup-val">${s.location.city}</span>
+  <span class="popup-label">Vehicles</span><span class="popup-val">${s.vehicle_count}</span>
+  <span class="popup-label">Override</span><span class="popup-val">${s.emergency_override ? '🚨 ACTIVE' : '—'}</span>
+</div>`;
+        }
+
+        /* ======================================================================
+           LOAD VEHICLES
+        ====================================================================== */
+        async function loadVehicles() {
+            try {
+                const r = await fetch(API + '/emergency-vehicles');
+                if (!r.ok) { showToast('Failed to load vehicles', 'error'); return; }
+                const vehicles = await r.json();
+                const list = document.getElementById('vehicleList');
+                list.innerHTML = '';
+                document.getElementById('vehicle-count').textContent = vehicles.length;
+                vehicles.forEach(addVehicle);
+                if (vehicles.length) showToast(`Loaded ${vehicles.length} emergency vehicles`, 'success');
+                else showToast('No vehicles registered yet', 'info');
+            } catch (e) { showToast('Error fetching vehicles', 'error'); }
+        }
+
+        function addVehicle(vehicle) {
+            const pos = [vehicle.current_location.latitude, vehicle.current_location.longitude];
+            const marker = L.marker(pos, { icon: makeVehicleIcon(vehicle.type) })
+                .bindPopup(vehiclePopup(vehicle))
+                .addTo(map);
+            vehicleMarkers[vehicle.id] = marker;
+
+            const list = document.getElementById('vehicleList');
+            const li = document.createElement('div');
+            li.className = 'list-item';
+            li.dataset.id = vehicle.id;
+            const active = vehicle.status === 'active';
+            li.innerHTML = `
+        <div class="item-top">
+            <span class="item-name">${vehicle.type.replace('_', ' ').toUpperCase()} — ${vehicle.vehicle_number}</span>
+            <span class="pill ${active ? 'pill-green pill-pulse' : 'pill-red'}">
+                <span class="pill-dot"></span>${vehicle.status}
+            </span>
+        </div>
+        <div class="item-sub">Driver: ${vehicle.driver_name} · Priority: P${vehicle.priority_level}</div>
+        ${vehicle.destination ? `<div class="item-sub">→ ${vehicle.destination}</div>` : ''}`;
+            li.onclick = () => {
+                map.setView(pos, 16);
+                marker.openPopup();
+                selectVehicle(vehicle.id, li);
+            };
+            list.appendChild(li);
+        }
+
+        function vehiclePopup(v) {
+            return `<div class="popup-title">🚑 ${v.type.replace('_', ' ').toUpperCase()}</div>
+<div class="popup-grid">
+  <span class="popup-label">Number</span><span class="popup-val">${v.vehicle_number}</span>
+  <span class="popup-label">Driver</span><span class="popup-val">${v.driver_name}</span>
+  <span class="popup-label">Status</span><span class="popup-val">${v.status.toUpperCase()}</span>
+  <span class="popup-label">Priority</span><span class="popup-val">Level ${v.priority_level}</span>
+  ${v.destination ? `<span class="popup-label">Destination</span><span class="popup-val">${v.destination}</span>` : ''}
+</div>`;
+        }
+
+        function selectVehicle(vehicleId, el) {
+            selectedVehicleId = vehicleId;
+            document.querySelectorAll('#vehicleList .list-item').forEach(i => i.classList.remove('selected'));
+            el.classList.add('selected');
+            connectWS(vehicleId);
+        }
+
+        /* ======================================================================
+           CONGESTION LAYER (basic heatmap circles from API)
+        ====================================================================== */
+        async function loadCongestion() {
+            try {
+                const r = await fetch(API + '/traffic/heatmap');
+                if (!r.ok) { showToast('Congestion data unavailable', 'info'); return; }
+                const data = await r.json();
+                const points = data.heatmap_data ?? [];
+                congestionLayers.forEach(l => map.removeLayer(l));
+                congestionLayers.length = 0;
+                points.forEach(pt => {
+                    const level = pt.congestion_level ?? 0;
+                    const color = level > 0.7 ? '#fc5c65' : level > 0.4 ? '#f6ad55' : '#38c96a';
+                    const circle = L.circle([pt.lat, pt.lng], {
+                        radius: 300,
+                        color: color,
+                        fillColor: color,
+                        fillOpacity: 0.25,
+                        weight: 0,
+                    }).addTo(map);
+                    congestionLayers.push(circle);
+                });
+                showToast('Congestion heatmap loaded', 'success');
+            } catch (e) { showToast('Failed to load congestion data', 'error'); }
+        }
+
+        /* ======================================================================
+           GEOLOCATION
+        ====================================================================== */
+        async function locateMe() {
+            if (!navigator.geolocation) { showToast('Geolocation not supported', 'error'); return; }
+            navigator.geolocation.getCurrentPosition(pos => {
+                const lat = pos.coords.latitude, lng = pos.coords.longitude;
+                if (userMarker) map.removeLayer(userMarker);
+                if (userCircle) map.removeLayer(userCircle);
+                userMarker = L.marker([lat, lng], { icon: userIcon })
+                    .bindPopup('<div class="popup-title">📍 Your Location</div>')
+                    .addTo(map);
+                userCircle = L.circle([lat, lng], {
+                    radius: 5000, color: '#4299e1', fillColor: '#4299e1',
+                    fillOpacity: 0.06, weight: 1
+                }).addTo(map);
+                map.setView([lat, lng], 14);
+                showToast('Located! Showing 5km radius.', 'success');
+            }, () => showToast('Could not get location (using Mumbai centre)', 'info'));
+        }
+
+        /* ======================================================================
+           WEBSOCKET — real-time vehicle tracking
+        ====================================================================== */
+        function connectWS(vehicleId) {
+            if (openWs) openWs.close();
+            const protocol = location.protocol === 'https:' ? 'wss' : 'ws';
+            openWs = new WebSocket(`${protocol}://${location.host}/ws/track/${vehicleId}`);
+
+            const dot = document.getElementById('wsDot');
+            const status = document.getElementById('wsStatus');
+
+            openWs.onopen = () => {
+                dot.classList.remove('disconnected');
+                status.textContent = 'Live Tracking';
+            };
+            openWs.onmessage = evt => {
+                try {
+                    const d = JSON.parse(evt.data);
+                    if (d.type === 'location_update' && d.vehicle_id) {
+                        const { latitude, longitude } = d.location;
+                        if (vehicleMarkers[d.vehicle_id]) {
+                            vehicleMarkers[d.vehicle_id].setLatLng([latitude, longitude]);
+                        }
+                    }
+                } catch (e) { }
+            };
+            openWs.onclose = () => {
+                dot.classList.add('disconnected');
+                status.textContent = 'Disconnected';
+            };
+            openWs.onerror = () => {
+                dot.classList.add('disconnected');
+                status.textContent = 'WS Error';
+            };
+        }
+
+        /* ======================================================================
+           REGISTER FORM
+        ====================================================================== */
+        document.getElementById('registerForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const payload = {
+                type: document.getElementById('vehicleType').value,
+                vehicle_number: document.getElementById('vehicleNumber').value,
+                driver_name: document.getElementById('driverName').value,
+                destination: document.getElementById('destination').value || null,
+                priority_level: parseInt(document.getElementById('priorityLevel').value),
+                status: 'active',
+                current_location: {
+                    latitude: 19.0760,
+                    longitude: 72.8777,
+                    street_name: 'Main Street',
+                    city: 'Mumbai',
+                    timestamp: new Date().toISOString()
+                }
+            };
+            try {
+                const r = await fetch(API + '/emergency-vehicle/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!r.ok) {
+                    const err = await r.json();
+                    showToast(err.detail || 'Registration failed', 'error');
+                    return;
+                }
+                const vehicle = await r.json();
+                // Add to map and list
+                if (!layerStates.vehicles) toggleLayer('vehicles');
+                addVehicle(vehicle);
+                document.getElementById('vehicle-count').textContent =
+                    Object.keys(vehicleMarkers).length;
+                this.reset();
+                showToast(`✓ ${vehicle.type.replace('_', ' ')} ${vehicle.vehicle_number} registered!`, 'success');
+                switchTab('vehicles');
+                loadStats();
+            } catch (err) {
+                showToast('Network error during registration', 'error');
+            }
+        });
+
+        /* ======================================================================
+           ON LOAD — auto-load signals + vehicles + env
+        ====================================================================== */
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                toggleLayer('signals');
+                toggleLayer('vehicles');
+                loadEnvData();
+                switchTab('vehicles');
+            }, 600);
+        });
+
+        /* ======================================================================
+           TRAFFIC FLOW — TomTom Integration
+        ====================================================================== */
+        let tfMap = null;
+        let tfMarkers = {};
+        let tfRefreshInterval = null;
+        let tfCountdownInterval = null;
+        let tfSecondsLeft = 30;
+        const TF_REFRESH_SECONDS = 30;
+
+        /** Colour for congestion level */
+        function tfColour(level) {
+            if (level === 'Low') return '#38c96a';
+            if (level === 'Moderate') return '#f6ad55';
+            return '#fc5c65';   // High
+        }
+
+        /** Initialise the Leaflet world map inside #tfMap */
+        function tfInitMap() {
+            if (tfMap) return;
+            tfMap = L.map('tfMap', {
+                center: [20, 0],
+                zoom: 2,
+                zoomControl: true,
+            });
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 19,
+            }).addTo(tfMap);
+
+            // Allow clicking the map to set custom lat/lng
+            tfMap.on('click', function (e) {
+                document.getElementById('tfLat').value = e.latlng.lat.toFixed(5);
+                document.getElementById('tfLng').value = e.latlng.lng.toFixed(5);
+                tfFetchCustom();
+            });
+        }
+
+        /** Place / update a circle marker for a flow data point */
+        function tfPlaceMarker(data) {
+            const key = `${data.latitude},${data.longitude}`;
+            const colour = tfColour(data.congestionLevel);
+            const label = data.name || `(${Number(data.latitude).toFixed(2)}, ${Number(data.longitude).toFixed(2)})`;
+
+            const popup = `
+<div style="min-width:200px;font-family:Inter,sans-serif;">
+  <div style="font-size:13px;font-weight:700;color:#00d4ff;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.1);">
+    🌍 ${label}
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+    <div style="background:rgba(56,201,106,0.1);border:1px solid rgba(56,201,106,0.2);border-radius:6px;padding:8px;text-align:center;">
+      <div style="font-size:18px;font-weight:800;color:#38c96a;">${data.currentSpeed}</div>
+      <div style="font-size:9px;color:#8fa3b1;margin-top:2px;">Current km/h</div>
+    </div>
+    <div style="background:rgba(66,153,225,0.1);border:1px solid rgba(66,153,225,0.2);border-radius:6px;padding:8px;text-align:center;">
+      <div style="font-size:18px;font-weight:800;color:#4299e1;">${data.freeFlowSpeed}</div>
+      <div style="font-size:9px;color:#8fa3b1;margin-top:2px;">Free Flow km/h</div>
+    </div>
+  </div>
+  <div style="margin-top:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;">
+    <span style="color:#8fa3b1;">Congestion</span>
+    <span style="font-weight:700;color:${colour};">${data.congestionPct}% — ${data.congestionLevel}</span>
+  </div>
+  <div style="margin-top:4px;font-size:9px;color:#4a5568;">
+    Source: ${data.source} · ${new Date(data.timestamp).toLocaleTimeString()}
+  </div>
+</div>`;
+
+            if (tfMarkers[key]) {
+                tfMarkers[key].setStyle({ color: colour, fillColor: colour });
+                tfMarkers[key].setPopupContent(popup);
+            } else {
+                const circle = L.circleMarker([data.latitude, data.longitude], {
+                    radius: 9,
+                    color: colour,
+                    fillColor: colour,
+                    fillOpacity: 0.7,
+                    weight: 2,
+                }).bindPopup(popup);
+                circle.addTo(tfMap);
+                tfMarkers[key] = circle;
+            }
+        }
+
+        /** Render the world-cities list in the sidebar */
+        function tfRenderCityList(cities) {
+            const list = document.getElementById('tfCityList');
+            list.innerHTML = '';
+            if (!cities || !cities.length) {
+                list.innerHTML = '<div class="empty-state"><i class="fas fa-globe"></i><p>No city data yet.</p></div>';
+                return;
+            }
+            cities.forEach(city => {
+                const colour = tfColour(city.congestionLevel);
+                const pillCls = city.congestionLevel === 'Low' ? 'pill-green'
+                    : city.congestionLevel === 'Moderate' ? 'pill-yellow'
+                        : 'pill-red';
+                const item = document.createElement('div');
+                item.className = 'list-item';
+                item.style.marginBottom = '6px';
+                item.innerHTML = `
+<div class="item-top">
+  <span class="item-name">${city.name || '—'}</span>
+  <span class="pill ${pillCls}"><span class="pill-dot"></span>${city.congestionLevel}</span>
+</div>
+<div style="display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--text-secondary);">
+  <span><i class="fas fa-gauge-high" style="color:${colour};margin-right:4px;"></i>${city.congestionPct}% congested</span>
+  <span>${city.currentSpeed} / ${city.freeFlowSpeed} km/h</span>
+</div>`;
+                item.onclick = () => {
+                    tfMap.flyTo([city.latitude, city.longitude], 10, { duration: 1.2 });
+                    tfMarkers[`${city.latitude},${city.longitude}`]?.openPopup();
+                    tfDisplayResult(city);
+                };
+                list.appendChild(item);
+            });
+        }
+
+        /** Show flow result in the result card */
+        function tfDisplayResult(data) {
+            const card = document.getElementById('tfResultCard');
+            const pct = Math.min(100, Math.max(0, data.congestionPct));
+            const colour = tfColour(data.congestionLevel);
+            const pillCls = data.congestionLevel === 'Low' ? 'pill-green'
+                : data.congestionLevel === 'Moderate' ? 'pill-yellow'
+                    : 'pill-red';
+
+            document.getElementById('tfResultLocation').textContent =
+                data.name ? `🌍 ${data.name}` : `📍 ${Number(data.latitude).toFixed(4)}, ${Number(data.longitude).toFixed(4)}`;
+            document.getElementById('tfLevelBadge').className = `pill ${pillCls}`;
+            document.getElementById('tfLevelBadge').innerHTML = `<span class="pill-dot"></span>${data.congestionLevel}`;
+            document.getElementById('tfCongestionPct').textContent = `${pct}%`;
+            document.getElementById('tfCongestionPct').style.color = colour;
+            document.getElementById('tfGaugeBar').style.width = `${pct}%`;
+            document.getElementById('tfCurrentSpeed').textContent = data.currentSpeed;
+            document.getElementById('tfFreeFlowSpeed').textContent = data.freeFlowSpeed;
+
+            const ts = data.timestamp ? new Date(data.timestamp).toLocaleTimeString() : '—';
+            document.getElementById('tfTimestamp').textContent = ts;
+
+            // Update source badge
+            const badge = document.getElementById('tfSourceBadge');
+            badge.textContent = data.source;
+            badge.className = `pill ${data.source === 'tomtom' ? 'pill-green' : 'pill-blue'}`;
+
+            card.style.display = 'block';
+        }
+
+        /** Fetch map-data (cached world points) and refresh city list + markers */
+        async function tfRefreshMapData() {
+            try {
+                const r = await fetch(API + '/api/traffic-flow/map-data');
+                if (!r.ok) return;
+                const data = await r.json();
+                const points = data.points || [];
+                points.forEach(p => tfPlaceMarker(p));
+                tfRenderCityList(points);
+            } catch (e) {
+                console.warn('[TF] map-data fetch failed', e);
+            }
+        }
+
+        /** Fetch flow for the custom lat/lng inputs */
+        async function tfFetchCustom() {
+            const lat = parseFloat(document.getElementById('tfLat').value);
+            const lng = parseFloat(document.getElementById('tfLng').value);
+            if (isNaN(lat) || isNaN(lng)) { showToast('Enter valid lat / lng', 'error'); return; }
+            const btn = document.getElementById('tfFetchBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Fetching…';
+            try {
+                const r = await fetch(`${API}/api/traffic-flow?lat=${lat}&lng=${lng}`);
+                if (!r.ok) { showToast('API error', 'error'); return; }
+                const data = await r.json();
+                tfDisplayResult(data);
+                tfPlaceMarker(data);
+                tfMap.flyTo([lat, lng], 11, { duration: 1 });
+            } catch (e) {
+                showToast('Error fetching flow data', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-satellite-dish"></i> Fetch Flow Data';
+            }
+        }
+
+        /** Start / restart the 30-second countdown ring */
+        function tfStartCountdown() {
+            clearInterval(tfCountdownInterval);
+            tfSecondsLeft = TF_REFRESH_SECONDS;
+            const circumference = 69.1; // 2πr for r=11
+            const ring = document.getElementById('tfRingCircle');
+            const countdown = document.getElementById('tfCountdown');
+            tfCountdownInterval = setInterval(() => {
+                tfSecondsLeft = Math.max(0, tfSecondsLeft - 1);
+                const progress = tfSecondsLeft / TF_REFRESH_SECONDS;
+                if (ring) ring.style.strokeDashoffset = circumference * (1 - progress);
+                if (countdown) countdown.textContent = tfSecondsLeft;
+            }, 1000);
+        }
+
+        /** Called when the Traffic Flow tab is activated */
+        function tfOnTabActivate() {
+            tfInitMap();
+            // Force Leaflet to recalculate size (panel may have been hidden)
+            setTimeout(() => tfMap.invalidateSize(), 100);
+
+            // Initial data load
+            tfRefreshMapData();
+
+            // Clear any previous interval
+            clearInterval(tfRefreshInterval);
+            tfRefreshInterval = setInterval(() => {
+                tfRefreshMapData();
+                tfStartCountdown();
+            }, TF_REFRESH_SECONDS * 1000);
+
+            tfStartCountdown();
+        }
+
+    </script>
+</body>
+
+</html>

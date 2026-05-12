@@ -1,0 +1,104 @@
+{
+  "intersections": [
+    {
+      "id": "int-001",
+      "name": "Marine Drive & Churchgate Junction",
+      "location": {
+        "latitude": 18.9322,
+        "longitude": 72.8264,
+        "street_name": "Netaji Subhash Chandra Bose Road",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "signals": ["sig-001", "sig-002", "sig-003", "sig-004"],
+      "current_traffic_data": {
+        "north_south_density": 0.68,
+        "east_west_density": 0.45,
+        "average_speed": 12.5,
+        "vehicle_count": 87,
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "last_optimization": "2023-07-01T07:45:00"
+    },
+    {
+      "id": "int-002",
+      "name": "Dadar TT Circle",
+      "location": {
+        "latitude": 19.0178,
+        "longitude": 72.8478,
+        "street_name": "Dr. Babasaheb Ambedkar Road",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "signals": ["sig-005", "sig-006", "sig-007", "sig-008"],
+      "current_traffic_data": {
+        "north_south_density": 0.85,
+        "east_west_density": 0.76,
+        "average_speed": 8.3,
+        "vehicle_count": 124,
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "last_optimization": "2023-07-01T07:55:00"
+    },
+    {
+      "id": "int-003",
+      "name": "Bandra Worli Sea Link Entry",
+      "location": {
+        "latitude": 19.0301,
+        "longitude": 72.8172,
+        "street_name": "Khan Abdul Gaffar Khan Road",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "signals": ["sig-009", "sig-010"],
+      "current_traffic_data": {
+        "north_south_density": 0.72,
+        "east_west_density": 0.38,
+        "average_speed": 18.5,
+        "vehicle_count": 92,
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "last_optimization": "2023-07-01T07:50:00"
+    },
+    {
+      "id": "int-004",
+      "name": "Andheri Station Junction",
+      "location": {
+        "latitude": 19.1197,
+        "longitude": 72.8465,
+        "street_name": "Swami Vivekanand Road",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "signals": ["sig-011", "sig-012", "sig-013", "sig-014"],
+      "current_traffic_data": {
+        "north_south_density": 0.91,
+        "east_west_density": 0.84,
+        "average_speed": 6.8,
+        "vehicle_count": 156,
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "last_optimization": "2023-07-01T07:58:00"
+    },
+    {
+      "id": "int-005",
+      "name": "Haji Ali Junction",
+      "location": {
+        "latitude": 18.9829,
+        "longitude": 72.8088,
+        "street_name": "Lala Lajpatrai Marg",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "signals": ["sig-015", "sig-016", "sig-017", "sig-018"],
+      "current_traffic_data": {
+        "north_south_density": 0.76,
+        "east_west_density": 0.81,
+        "average_speed": 9.2,
+        "vehicle_count": 112,
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "last_optimization": "2023-07-01T07:52:00"
+    }
+  ]
+} 

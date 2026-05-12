@@ -1,0 +1,133 @@
+{
+  "emergency_vehicles": [
+    {
+      "id": "ev-001",
+      "type": "ambulance",
+      "current_location": {
+        "latitude": 18.9380,
+        "longitude": 72.8320,
+        "street_name": "Marine Drive",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:05:23"
+      },
+      "status": "active",
+      "priority_level": 1,
+      "last_updated": "2023-07-01T08:05:23",
+      "vehicle_number": "MH01-AM-1234",
+      "driver_name": "Rajesh Kumar",
+      "destination": "Breach Candy Hospital",
+      "signal_history": [
+        {
+          "signal_id": "sig-001",
+          "signal_location": "Marine Drive North",
+          "passed_time": "2023-07-01T08:01:45",
+          "status": "green"
+        }
+      ]
+    },
+    {
+      "id": "ev-002",
+      "type": "fire_truck",
+      "current_location": {
+        "latitude": 19.0155,
+        "longitude": 72.8460,
+        "street_name": "Dr. Babasaheb Ambedkar Road",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:04:17"
+      },
+      "status": "active",
+      "priority_level": 2,
+      "last_updated": "2023-07-01T08:04:17",
+      "vehicle_number": "MH01-FT-5678",
+      "driver_name": "Sunil Patil",
+      "destination": "Dadar Market",
+      "signal_history": [
+        {
+          "signal_id": "sig-006",
+          "signal_location": "Dadar TT South",
+          "passed_time": "2023-07-01T08:03:22",
+          "status": "green"
+        }
+      ]
+    },
+    {
+      "id": "ev-003",
+      "type": "police_car",
+      "current_location": {
+        "latitude": 19.1180,
+        "longitude": 72.8450,
+        "street_name": "Swami Vivekanand Road",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:02:45"
+      },
+      "status": "active",
+      "priority_level": 3,
+      "last_updated": "2023-07-01T08:02:45",
+      "vehicle_number": "MH01-PC-9012",
+      "driver_name": "Priya Singh",
+      "destination": "Andheri Police Station",
+      "signal_history": []
+    },
+    {
+      "id": "ev-004",
+      "type": "ambulance",
+      "current_location": {
+        "latitude": 18.9815,
+        "longitude": 72.8075,
+        "street_name": "Lala Lajpatrai Marg",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:06:12"
+      },
+      "status": "active",
+      "priority_level": 1,
+      "last_updated": "2023-07-01T08:06:12",
+      "vehicle_number": "MH01-AM-3456",
+      "driver_name": "Ahmed Khan",
+      "destination": "Jaslok Hospital",
+      "signal_history": [
+        {
+          "signal_id": "sig-015",
+          "signal_location": "Haji Ali Junction North",
+          "passed_time": "2023-07-01T08:02:17",
+          "status": "green"
+        }
+      ]
+    },
+    {
+      "id": "ev-005",
+      "type": "fire_truck",
+      "current_location": {
+        "latitude": 19.0285,
+        "longitude": 72.8160,
+        "street_name": "Khan Abdul Gaffar Khan Road",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:45"
+      },
+      "status": "active",
+      "priority_level": 2,
+      "last_updated": "2023-07-01T08:00:45",
+      "vehicle_number": "MH01-FT-7890",
+      "driver_name": "Vikram Desai",
+      "destination": "Worli Seaface",
+      "signal_history": []
+    },
+    {
+      "id": "ev-006",
+      "type": "police_car",
+      "current_location": {
+        "latitude": 18.9550,
+        "longitude": 72.8350,
+        "street_name": "P D'Mello Road",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:07:30"
+      },
+      "status": "inactive",
+      "priority_level": 3,
+      "last_updated": "2023-07-01T08:07:30",
+      "vehicle_number": "MH01-PC-1122",
+      "driver_name": "Sanjay Sharma",
+      "destination": null,
+      "signal_history": []
+    }
+  ]
+} 

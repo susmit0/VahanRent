@@ -1,0 +1,112 @@
+{
+  "pedestrian_crossings": [
+    {
+      "id": "pc-001",
+      "name": "Marine Drive Crossing",
+      "location": {
+        "latitude": 18.9322,
+        "longitude": 72.8264,
+        "street_name": "Marine Drive",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "traffic_signal_id": "sig-001",
+      "status": "inactive",
+      "waiting_count": 0,
+      "last_activated": "2023-07-01T07:45:12",
+      "accessibility_features": ["audio_guidance", "tactile_paving", "countdown_timer"],
+      "crosswalk_length": 12.5,
+      "average_crossing_time": 25.0
+    },
+    {
+      "id": "pc-002",
+      "name": "Dadar TT Circle Crossing",
+      "location": {
+        "latitude": 19.0178,
+        "longitude": 72.8478,
+        "street_name": "Dr. Babasaheb Ambedkar Road",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "traffic_signal_id": "sig-005",
+      "status": "active",
+      "waiting_count": 8,
+      "last_activated": "2023-07-01T08:02:35",
+      "accessibility_features": ["audio_guidance", "tactile_paving", "countdown_timer", "wheelchair_ramp"],
+      "crosswalk_length": 15.2,
+      "average_crossing_time": 32.0
+    },
+    {
+      "id": "pc-003",
+      "name": "Andheri Station Crossing",
+      "location": {
+        "latitude": 19.1197,
+        "longitude": 72.8465,
+        "street_name": "Swami Vivekanand Road",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "traffic_signal_id": "sig-011",
+      "status": "inactive",
+      "waiting_count": 3,
+      "last_activated": "2023-07-01T07:58:46",
+      "accessibility_features": ["audio_guidance", "tactile_paving", "countdown_timer", "wheelchair_ramp", "led_guidance"],
+      "crosswalk_length": 18.7,
+      "average_crossing_time": 38.0
+    },
+    {
+      "id": "pc-004",
+      "name": "Haji Ali Junction Crossing",
+      "location": {
+        "latitude": 18.9829,
+        "longitude": 72.8088,
+        "street_name": "Lala Lajpatrai Marg",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "traffic_signal_id": "sig-015",
+      "status": "inactive",
+      "waiting_count": 0,
+      "last_activated": "2023-07-01T07:52:18",
+      "accessibility_features": ["audio_guidance", "tactile_paving", "countdown_timer"],
+      "crosswalk_length": 14.3,
+      "average_crossing_time": 30.0
+    },
+    {
+      "id": "pc-005",
+      "name": "Bandra Worli Sea Link Crossing",
+      "location": {
+        "latitude": 19.0301,
+        "longitude": 72.8172,
+        "street_name": "Khan Abdul Gaffar Khan Road",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "traffic_signal_id": "sig-009",
+      "status": "inactive",
+      "waiting_count": 0,
+      "last_activated": "2023-07-01T07:48:23",
+      "accessibility_features": ["audio_guidance", "tactile_paving", "countdown_timer", "wheelchair_ramp"],
+      "crosswalk_length": 16.8,
+      "average_crossing_time": 35.0
+    },
+    {
+      "id": "pc-006",
+      "name": "Linking Road Crossing",
+      "location": {
+        "latitude": 19.0330,
+        "longitude": 72.8296,
+        "street_name": "Linking Road",
+        "city": "Mumbai",
+        "timestamp": "2023-07-01T08:00:00"
+      },
+      "traffic_signal_id": null,
+      "status": "inactive",
+      "waiting_count": 2,
+      "last_activated": "2023-07-01T07:55:34",
+      "accessibility_features": ["tactile_paving", "countdown_timer"],
+      "crosswalk_length": 11.2,
+      "average_crossing_time": 22.0
+    }
+  ]
+} 
